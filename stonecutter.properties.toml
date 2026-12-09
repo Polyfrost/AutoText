@@ -4,7 +4,7 @@ mod.group = "org.polyfrost"
 mod.version = "0.1.1"
 
 deps.fabric_loader = "0.19.3"
-deps.oneconfig = "1.9.0"
+deps.oneconfig = "1.11.2"
 deps.errorprone = "2.51.0"
 
 loomx.loom_version = "1.19-SNAPSHOT"
@@ -41,3 +41,8 @@ deps.fabric_api = "0.157.0+26.2"
 mod.mc_compat = "~26.3"
 mod.mc_releases = ["26.3"]
 deps.fabric_api = "0.160.3+26.3"
+
+["26.4"]
+mod.mc_compat = "~26.4"
+mod.mc_releases = ["26.4"]
+deps.fabric_api = "0.169.3+26.4"
