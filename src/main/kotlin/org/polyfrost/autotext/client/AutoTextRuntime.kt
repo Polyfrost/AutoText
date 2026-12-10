@@ -207,7 +207,7 @@ object AutoTextRuntime {
     private fun isKeyDown(key: Int): Boolean =
         //? if >= 26.3 || = 1.8.9 {
         InputConstants.isKeyDown(key)
-        //?} elif >= 1.21.10 {
+        //?} elif >= 1.21.11 {
         /*InputConstants.isKeyDown(Minecraft.getInstance().window, key)
         *///?} else
         /*InputConstants.isKeyDown(Platform.compatibility().windowHandle(), key)*/
