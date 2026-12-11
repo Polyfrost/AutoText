@@ -1,5 +1,7 @@
 package org.polyfrost.autotext.core
 
+import org.polyfrost.oneconfig.api.ui.v1.keybind.KeyModifiers
+
 class MacroBinding(
     @JvmField var keys: IntArray = intArrayOf(),
     @JvmField var mouseButtons: IntArray = intArrayOf(),
@@ -79,10 +81,4 @@ internal fun reconcilePhysicalModifiers(
     }
 }
 
-private fun modifierBit(key: Int): Int = when (key) {
-    340, 344 -> 1
-    341, 345 -> 2
-    342, 346 -> 4
-    343, 347 -> 8
-    else -> 0
-}
+private fun modifierBit(key: Int): Int = KeyModifiers.of(key).toInt()
