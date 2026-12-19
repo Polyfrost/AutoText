@@ -12,7 +12,7 @@ import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.Visualizer.SwitchVisualizer
 
-// FIXME: OneConfig mod card is solid blue when using the translation key (1.8.9 only)
+// a literal title, since the translation key turns the OneConfig mod card solid blue on 1.8.9
 object AutoTextConfig : Config(
     "autotext.json", "assets/autotext/autotext_dark.svg", "Auto Text", Category.QOL,
 ) {
@@ -222,12 +222,16 @@ object AutoTextConfig : Config(
         return Publication(token, runtimeChanged)
     }
 
+    // identity is a cheap per-tick check: OneConfig assigns a new string whenever it changes the payload
+    @Suppress("AvoidReferentialEquality")
     private fun syncExternallyChangedPayload() {
         if (macrosJson !== payloadState.loadedPayload) {
             synchronized(payloadLock) { syncExternallyChangedPayloadLocked() }
         }
     }
 
+    // identity first, so an equal payload from a new string only costs one full comparison
+    @Suppress("AvoidReferentialEquality")
     private fun syncExternallyChangedPayloadLocked(): Boolean {
         if (profileRebinding) return false
         val raw = macrosJson
