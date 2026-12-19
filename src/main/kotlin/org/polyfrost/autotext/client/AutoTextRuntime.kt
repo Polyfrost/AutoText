@@ -212,9 +212,6 @@ object AutoTextRuntime {
     private fun isClientThread(): Boolean = Minecraft.getInstance().isSameThread
 
     private fun runOnClientThread(action: () -> Unit) {
-        //? if = 1.8.9 {
-        /*Minecraft.getInstance().executeTask(Runnable(action))
-        *///?} else
         Minecraft.getInstance().execute(action)
     }
 
