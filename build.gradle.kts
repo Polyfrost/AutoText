@@ -6,4 +6,10 @@ plugins {
 
 polyfrost {
     oneconfig()
+    modJson {
+        onlyOn("ornithe") {
+            // MainThreadExecutor.execute, which Minecraft runs client tasks through on 1.8.9
+            depends("osl-executors", ">=0.1.0")
+        }
+    }
 }
