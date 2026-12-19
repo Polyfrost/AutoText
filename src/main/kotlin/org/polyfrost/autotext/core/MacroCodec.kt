@@ -142,7 +142,7 @@ object MacroCodec {
                 "text" -> if (!fields.add(name) || !readBoundedString(reader, MAX_TEXT_LENGTH)) return false
                 "enabled" -> {
                     if (!fields.add(name) || reader.peek() != JsonToken.BOOLEAN) return false
-                    reader.nextBoolean()
+                    reader.skipValue()
                 }
                 "delivery" -> if (!fields.add(name) || !readBoundedString(reader, MAX_DELIVERY_LENGTH)) return false
                 "binding" -> if (!fields.add(name) || !readBinding(reader)) return false

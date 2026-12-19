@@ -3,7 +3,15 @@ package org.polyfrost.autotext.client
 import java.util.concurrent.atomic.AtomicBoolean
 import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.Minecraft
-import org.polyfrost.autotext.core.*
+import org.polyfrost.autotext.core.KeybindReleaseGate
+import org.polyfrost.autotext.core.MacroContext
+import org.polyfrost.autotext.core.MacroDefinition
+import org.polyfrost.autotext.core.MacroExecutor
+import org.polyfrost.autotext.core.ServerPolicy
+import org.polyfrost.autotext.core.bindingInputsDown
+import org.polyfrost.autotext.core.bindingMatchesExactly
+import org.polyfrost.autotext.core.hasUnexpectedModifiers
+import org.polyfrost.autotext.core.reconcilePhysicalModifiers
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
 import org.polyfrost.oneconfig.api.event.v1.events.MouseInputEvent
 import org.polyfrost.oneconfig.api.platform.v1.Platform
@@ -170,13 +178,13 @@ object AutoTextRuntime {
     ) : OneConfigKeybind(keyCodes, mouseBtns, mods, durationNanos, action) {
         private val releaseGate = KeybindReleaseGate()
 
-        override fun test(downKeys: Set<Int>, trackedDownMouse: Set<Int>, currentMods: Byte): Boolean {
+        override fun test(downKeys: Set<Int>, downMouse: Set<Int>, currentMods: Byte): Boolean {
             // OneConfig only checks binds once per tick, so a click released before the tick ends is never seen as down
-            val downMouse = if (tickMousePresses.isEmpty()) trackedDownMouse else trackedDownMouse + tickMousePresses
-            val actualDownKeys = reconciledDownKeys(downKeys, downMouse)
-            val inputsDown = bindingInputsDown(keyCodes, mouseBtns, actualDownKeys, downMouse)
+            val allDownMouse = if (tickMousePresses.isEmpty()) downMouse else downMouse + tickMousePresses
+            val actualDownKeys = reconciledDownKeys(downKeys, allDownMouse)
+            val inputsDown = bindingInputsDown(keyCodes, mouseBtns, actualDownKeys, allDownMouse)
             val screenOpen = Platform.screen().current<Any>() != null
-            val matches = bindingMatchesExactly(mods, keyCodes, mouseBtns, actualDownKeys, downMouse) && !screenOpen
+            val matches = bindingMatchesExactly(mods, keyCodes, mouseBtns, actualDownKeys, allDownMouse) && !screenOpen
             val blockCurrentPress = screenOpen || hasUnexpectedModifiers(mods, keyCodes, actualDownKeys)
             return releaseGate.allow(inputsDown, matches, blockCurrentPress)
         }
