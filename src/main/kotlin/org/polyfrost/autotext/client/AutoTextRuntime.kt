@@ -122,13 +122,11 @@ object AutoTextRuntime {
             return
         }
         val client = Minecraft.getInstance()
-        //? if = 1.8.9 {
-        /*val connected = client.networkHandler != null
-        val brand = client.player?.serverBrand
-        *///?} else {
         val connected = client.connection != null
+        //? if = 1.8.9 {
+        /*val brand = client.player?.serverBrand
+        *///?} else
         val brand = client.connection?.serverBrand()
-        //?}
         val context = MacroContext(
             client.player != null,
             connected,
@@ -191,11 +189,7 @@ object AutoTextRuntime {
             }
     }
 
-    private fun isClientThread(): Boolean =
-        //? if = 1.8.9 {
-        /*Minecraft.getInstance().isOnSameThread
-        *///?} else
-        Minecraft.getInstance().isSameThread
+    private fun isClientThread(): Boolean = Minecraft.getInstance().isSameThread
 
     private fun runOnClientThread(action: () -> Unit) {
         //? if = 1.8.9 {
