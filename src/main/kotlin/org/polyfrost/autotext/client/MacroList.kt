@@ -120,7 +120,9 @@ internal object MacroList : SettingRowDecorator() {
                     Text(Component.translatable("autotext.macros"), Modifier, theme.textColor, macroText(15.sp, FontWeight.Medium))
                     Text(
                         Component.translatable("autotext.macros.description"),
-                        Modifier, theme.textColorSecondary, macroText(13.sp),
+                        Modifier,
+                        theme.textColorSecondary,
+                        macroText(13.sp),
                     )
                 }
                 Text("${rows.size} / ${AutoTextConfig.MAX_MACROS}", Modifier, theme.textColorSecondary, macroText(13.sp))
@@ -193,7 +195,9 @@ internal object MacroList : SettingRowDecorator() {
             Text(Component.translatable("autotext.macros.empty"), Modifier, theme.textColor, macroText(14.sp, FontWeight.Medium))
             Text(
                 Component.translatable("autotext.macros.empty.description"),
-                Modifier, theme.textColorSecondary, macroText(13.sp),
+                Modifier,
+                theme.textColorSecondary,
+                macroText(13.sp),
             )
         }
     }
