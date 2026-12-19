@@ -1,4 +1,5 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+// SettingRowDecorator and the design-ui components are only offered as experimental API
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package org.polyfrost.autotext.client
 
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
@@ -52,19 +52,20 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import net.kyori.adventure.text.Component
 import org.polyfrost.autotext.core.MacroDelivery
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.Icon
+import org.polyfrost.design.ui.components.IconButton
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TooltipBox
+import org.polyfrost.design.ui.components.control
+import org.polyfrost.design.ui.components.rememberInteractionSource
+import org.polyfrost.design.ui.theme.PolyTheme
+import org.polyfrost.design.ui.theme.concentric
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Visualizer
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.SettingRowDecorator
-import org.polyfrost.oneconfig.api.ui.v1.components.Icon
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButton
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.Tooltip
-import org.polyfrost.oneconfig.api.ui.v1.components.onClick
-import org.polyfrost.oneconfig.api.ui.v1.components.rememberInteractionSource
 import org.polyfrost.oneconfig.api.ui.v1.keybind.OneConfigKeybind
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
-import org.polyfrost.oneconfig.api.ui.v1.theme.concentric
 import org.polyfrost.oneconfig.internal.ui.components.localizedString
 import kotlin.math.roundToInt
 
@@ -89,7 +90,7 @@ internal object MacroList : SettingRowDecorator() {
     @Composable
     override fun Decorate(property: Property<*>, content: @Composable () -> Unit) {
         val rows = property.rows() ?: return content()
-        val theme = OneConfigTheme.current
+        val theme = PolyTheme.current
         val shape = theme.modCardShape
         Box(
             Modifier
@@ -103,12 +104,11 @@ internal object MacroList : SettingRowDecorator() {
         }
     }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun Property<*>.rows(): List<MacroRow>? = getMetadata<Any?>(ROWS) as? List<MacroRow>
+    private fun Property<*>.rows(): List<MacroRow>? = getMetadata(ROWS)
 
     @Composable
     private fun Content(rows: List<MacroRow>) {
-        val theme = OneConfigTheme.current
+        val theme = PolyTheme.current
         val canAdd = rows.size < AutoTextConfig.MAX_MACROS
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(
@@ -120,7 +120,9 @@ internal object MacroList : SettingRowDecorator() {
                     Text(Component.translatable("autotext.macros"), Modifier, theme.textColor, macroText(15.sp, FontWeight.Medium))
                     Text(
                         Component.translatable("autotext.macros.description"),
-                        Modifier, theme.textColorSecondary, macroText(13.sp),
+                        Modifier,
+                        theme.textColorSecondary,
+                        macroText(13.sp),
                     )
                 }
                 Text("${rows.size} / ${AutoTextConfig.MAX_MACROS}", Modifier, theme.textColorSecondary, macroText(13.sp))
@@ -132,8 +134,8 @@ internal object MacroList : SettingRowDecorator() {
 
     @Composable
     private fun AddButton(enabled: Boolean) {
-        val theme = OneConfigTheme.current
-        val accent = OneConfigTheme.accent
+        val theme = PolyTheme.current
+        val accent = PolyTheme.accent
         val interaction = rememberInteractionSource()
         val hovered by interaction.collectIsHoveredAsState()
         val background by animateColorAsState(
@@ -151,9 +153,13 @@ internal object MacroList : SettingRowDecorator() {
                     .clip(theme.buttonShape)
                     .background(background, theme.buttonShape)
                     .hoverable(interaction)
-                    .onClick(interaction, enabled) {
-                        if (AutoTextConfig.addMacro() != null) MacroEditorTree.syncRegistry()
-                    }
+                    .control(
+                        null,
+                        { if (AutoTextConfig.addMacro() != null) MacroEditorTree.syncRegistry() },
+                        enabled = enabled,
+                        indication = false,
+                        interactionSource = interaction,
+                    )
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -165,10 +171,9 @@ internal object MacroList : SettingRowDecorator() {
         if (enabled) {
             button()
         } else {
-            Tooltip(
-                text = { Text(Component.translatable("autotext.macros.limit"), Modifier, theme.textColor, macroText(12.sp)) },
-                modifier = Modifier.widthIn(max = 200.dp),
-                anchor = Alignment.TopCenter,
+            TooltipBox(
+                tooltip = { Text(Component.translatable("autotext.macros.limit"), Modifier, theme.textColor, macroText(12.sp)) },
+                maxWidth = 200.dp,
                 content = button,
             )
         }
@@ -176,7 +181,7 @@ internal object MacroList : SettingRowDecorator() {
 
     @Composable
     private fun EmptyState() {
-        val theme = OneConfigTheme.current
+        val theme = PolyTheme.current
         val shape = theme.modCardShape.concentric(16.dp, 8.dp)
         Column(
             Modifier
@@ -190,7 +195,9 @@ internal object MacroList : SettingRowDecorator() {
             Text(Component.translatable("autotext.macros.empty"), Modifier, theme.textColor, macroText(14.sp, FontWeight.Medium))
             Text(
                 Component.translatable("autotext.macros.empty.description"),
-                Modifier, theme.textColorSecondary, macroText(13.sp),
+                Modifier,
+                theme.textColorSecondary,
+                macroText(13.sp),
             )
         }
     }
@@ -254,10 +261,10 @@ internal object MacroList : SettingRowDecorator() {
         row: MacroRow,
         dragging: Boolean,
         canDuplicate: Boolean,
-        modifier: Modifier,
-        handle: Modifier,
+        modifier: Modifier = Modifier,
+        handleModifier: Modifier = Modifier,
     ) {
-        val theme = OneConfigTheme.current
+        val theme = PolyTheme.current
         val shape = theme.modCardShape.concentric(16.dp, 8.dp)
         val interaction = rememberInteractionSource()
         val hovered by interaction.collectIsHoveredAsState()
@@ -268,7 +275,7 @@ internal object MacroList : SettingRowDecorator() {
                 else -> theme.textColor.copy(alpha = 0.02f)
             }
         )
-        val border by animateColorAsState(if (dragging) OneConfigTheme.accent else theme.borderColor)
+        val border by animateColorAsState(if (dragging) PolyTheme.accent else theme.borderColor)
         val fieldsAlpha by animateFloatAsState(if (row.enabledState.value) 1f else 0.55f)
 
         Row(
@@ -284,7 +291,7 @@ internal object MacroList : SettingRowDecorator() {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(
-                Modifier.size(28.dp).pointerHoverIcon(PointerIcon.Hand).then(handle),
+                Modifier.size(28.dp).pointerHoverIcon(PointerIcon.Hand).then(handleModifier),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -317,9 +324,9 @@ internal object MacroList : SettingRowDecorator() {
     private fun Embedded(prop: Property<*>, modifier: Modifier = Modifier) {
         val visualizer = remember(prop) {
             (prop.getMetadata<Any?>("visualizer") as? Class<*>)
-                ?.let { @Suppress("UNCHECKED_CAST") Visualizer[it as Class<out Visualizer>] }
+                ?.let { Visualizer[it.asSubclass(Visualizer::class.java)] }
         }
-        val theme = OneConfigTheme.current
+        val theme = PolyTheme.current
         val menu = remember(theme) {
             DefaultContextMenuRepresentation(
                 backgroundColor = theme.popupBackground,
@@ -340,14 +347,13 @@ internal object MacroList : SettingRowDecorator() {
         icon: String,
         label: String,
         enabled: Boolean,
-        foreground: Color = OneConfigTheme.current.textColor.copy(alpha = 0.7f),
-        hoveredForeground: Color = OneConfigTheme.current.textColor,
+        foreground: Color = PolyTheme.current.textColor.copy(alpha = 0.7f),
+        hoveredForeground: Color = PolyTheme.current.textColor,
         onClick: () -> Unit,
     ) {
-        Tooltip(
-            text = { Text(Component.translatable(label), Modifier, OneConfigTheme.current.textColor, macroText(12.sp)) },
-            modifier = Modifier.widthIn(max = 160.dp),
-            anchor = Alignment.TopCenter,
+        TooltipBox(
+            tooltip = { Text(Component.translatable(label), Modifier, PolyTheme.current.textColor, macroText(12.sp)) },
+            maxWidth = 160.dp,
         ) {
             val source = remember { MutableInteractionSource() }
             val hovered by source.collectIsHoveredAsState()
@@ -369,4 +375,4 @@ internal object MacroList : SettingRowDecorator() {
 
 @Composable
 private fun macroText(size: TextUnit, weight: FontWeight = FontWeight.Normal): TextStyle =
-    OneConfigTheme.typography.body.copy(fontSize = size, fontWeight = weight)
+    PolyTheme.typography.body.copy(fontSize = size, fontWeight = weight)

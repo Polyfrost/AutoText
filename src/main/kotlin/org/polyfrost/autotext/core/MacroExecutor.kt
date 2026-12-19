@@ -33,6 +33,7 @@ class MacroExecutor(
                 target.prefillChat(parsed.payload.chatInput)
                 TriggerResult.PREFILLED
             }
+
             MacroDelivery.SEND -> {
                 when (val payload = parsed.payload) {
                     is MacroPayload.Message -> target.sendMessage(payload.value)

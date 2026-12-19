@@ -3,7 +3,15 @@ package org.polyfrost.autotext.client
 import java.util.concurrent.atomic.AtomicBoolean
 import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.Minecraft
-import org.polyfrost.autotext.core.*
+import org.polyfrost.autotext.core.KeybindReleaseGate
+import org.polyfrost.autotext.core.MacroContext
+import org.polyfrost.autotext.core.MacroDefinition
+import org.polyfrost.autotext.core.MacroExecutor
+import org.polyfrost.autotext.core.ServerPolicy
+import org.polyfrost.autotext.core.bindingInputsDown
+import org.polyfrost.autotext.core.bindingMatchesExactly
+import org.polyfrost.autotext.core.hasUnexpectedModifiers
+import org.polyfrost.autotext.core.reconcilePhysicalModifiers
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
 import org.polyfrost.oneconfig.api.event.v1.events.MouseInputEvent
 import org.polyfrost.oneconfig.api.platform.v1.Platform
@@ -24,10 +32,14 @@ object AutoTextRuntime {
     private val modifierKeyCodes: Set<Int> by lazy {
         val keys = Platform.compatibility().keys()
         setOf(
-            keys.keyLeftShift, keys.keyRightShift,
-            keys.keyLeftControl, keys.keyRightControl,
-            keys.keyLeftAlt, keys.keyRightAlt,
-            keys.keyLeftSuper, keys.keyRightSuper,
+            keys.keyLeftShift,
+            keys.keyRightShift,
+            keys.keyLeftControl,
+            keys.keyRightControl,
+            keys.keyLeftAlt,
+            keys.keyRightAlt,
+            keys.keyLeftSuper,
+            keys.keyRightSuper,
         ).filterTo(LinkedHashSet()) { it >= 0 }
     }
 
@@ -96,8 +108,10 @@ object AutoTextRuntime {
         macros.forEach { macro ->
             if (macro.enabled && macro.binding.isBound) {
                 val bind = ExactModifierBind(
-                    macro.binding.keys.clone(), macro.binding.mouseButtons.clone(),
-                    macro.binding.modifiers, 0L,
+                    macro.binding.keys.clone(),
+                    macro.binding.mouseButtons.clone(),
+                    macro.binding.modifiers,
+                    0L,
                 ) { pressed ->
                     if (pressed) trigger(macro.id, macro.binding.fingerprint(), epoch)
                     true
@@ -122,13 +136,11 @@ object AutoTextRuntime {
             return
         }
         val client = Minecraft.getInstance()
-        //? if = 1.8.9 {
-        /*val connected = client.networkHandler != null
-        val brand = client.player?.serverBrand
-        *///?} else {
         val connected = client.connection != null
+        //? if = 1.8.9 {
+        /*val brand = client.player?.serverBrand
+        *///?} else
         val brand = client.connection?.serverBrand()
-        //?}
         val context = MacroContext(
             client.player != null,
             connected,
@@ -162,23 +174,29 @@ object AutoTextRuntime {
         }
         val physicalModifiersDown = modifierKeyCodes.filterTo(LinkedHashSet(), ::isKeyDown)
         return reconcilePhysicalModifiers(
-            trackedDownKeys, trackedDownMouse, modifierKeyCodes, physicalModifiersDown,
+            trackedDownKeys,
+            trackedDownMouse,
+            modifierKeyCodes,
+            physicalModifiersDown,
         ).also { reconciledDownKeysCache = it }
     }
 
     private class ExactModifierBind(
-        keyCodes: IntArray?, mouseBtns: IntArray?, mods: Byte, durationNanos: Long,
+        keyCodes: IntArray?,
+        mouseBtns: IntArray?,
+        mods: Byte,
+        durationNanos: Long,
         action: (Boolean) -> Boolean,
     ) : OneConfigKeybind(keyCodes, mouseBtns, mods, durationNanos, action) {
         private val releaseGate = KeybindReleaseGate()
 
-        override fun test(downKeys: Set<Int>, trackedDownMouse: Set<Int>, currentMods: Byte): Boolean {
+        override fun test(downKeys: Set<Int>, downMouse: Set<Int>, currentMods: Byte): Boolean {
             // OneConfig only checks binds once per tick, so a click released before the tick ends is never seen as down
-            val downMouse = if (tickMousePresses.isEmpty()) trackedDownMouse else trackedDownMouse + tickMousePresses
-            val actualDownKeys = reconciledDownKeys(downKeys, downMouse)
-            val inputsDown = bindingInputsDown(keyCodes, mouseBtns, actualDownKeys, downMouse)
+            val allDownMouse = if (tickMousePresses.isEmpty()) downMouse else downMouse + tickMousePresses
+            val actualDownKeys = reconciledDownKeys(downKeys, allDownMouse)
+            val inputsDown = bindingInputsDown(keyCodes, mouseBtns, actualDownKeys, allDownMouse)
             val screenOpen = Platform.screen().current<Any>() != null
-            val matches = bindingMatchesExactly(mods, keyCodes, mouseBtns, actualDownKeys, downMouse) && !screenOpen
+            val matches = bindingMatchesExactly(mods, keyCodes, mouseBtns, actualDownKeys, allDownMouse) && !screenOpen
             val blockCurrentPress = screenOpen || hasUnexpectedModifiers(mods, keyCodes, actualDownKeys)
             return releaseGate.allow(inputsDown, matches, blockCurrentPress)
         }
@@ -191,16 +209,9 @@ object AutoTextRuntime {
             }
     }
 
-    private fun isClientThread(): Boolean =
-        //? if = 1.8.9 {
-        /*Minecraft.getInstance().isOnSameThread
-        *///?} else
-        Minecraft.getInstance().isSameThread
+    private fun isClientThread(): Boolean = Minecraft.getInstance().isSameThread
 
     private fun runOnClientThread(action: () -> Unit) {
-        //? if = 1.8.9 {
-        /*Minecraft.getInstance().executeTask(Runnable(action))
-        *///?} else
         Minecraft.getInstance().execute(action)
     }
 
