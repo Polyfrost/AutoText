@@ -32,10 +32,14 @@ object AutoTextRuntime {
     private val modifierKeyCodes: Set<Int> by lazy {
         val keys = Platform.compatibility().keys()
         setOf(
-            keys.keyLeftShift, keys.keyRightShift,
-            keys.keyLeftControl, keys.keyRightControl,
-            keys.keyLeftAlt, keys.keyRightAlt,
-            keys.keyLeftSuper, keys.keyRightSuper,
+            keys.keyLeftShift,
+            keys.keyRightShift,
+            keys.keyLeftControl,
+            keys.keyRightControl,
+            keys.keyLeftAlt,
+            keys.keyRightAlt,
+            keys.keyLeftSuper,
+            keys.keyRightSuper,
         ).filterTo(LinkedHashSet()) { it >= 0 }
     }
 
@@ -104,8 +108,10 @@ object AutoTextRuntime {
         macros.forEach { macro ->
             if (macro.enabled && macro.binding.isBound) {
                 val bind = ExactModifierBind(
-                    macro.binding.keys.clone(), macro.binding.mouseButtons.clone(),
-                    macro.binding.modifiers, 0L,
+                    macro.binding.keys.clone(),
+                    macro.binding.mouseButtons.clone(),
+                    macro.binding.modifiers,
+                    0L,
                 ) { pressed ->
                     if (pressed) trigger(macro.id, macro.binding.fingerprint(), epoch)
                     true
@@ -168,12 +174,18 @@ object AutoTextRuntime {
         }
         val physicalModifiersDown = modifierKeyCodes.filterTo(LinkedHashSet(), ::isKeyDown)
         return reconcilePhysicalModifiers(
-            trackedDownKeys, trackedDownMouse, modifierKeyCodes, physicalModifiersDown,
+            trackedDownKeys,
+            trackedDownMouse,
+            modifierKeyCodes,
+            physicalModifiersDown,
         ).also { reconciledDownKeysCache = it }
     }
 
     private class ExactModifierBind(
-        keyCodes: IntArray?, mouseBtns: IntArray?, mods: Byte, durationNanos: Long,
+        keyCodes: IntArray?,
+        mouseBtns: IntArray?,
+        mods: Byte,
+        durationNanos: Long,
         action: (Boolean) -> Boolean,
     ) : OneConfigKeybind(keyCodes, mouseBtns, mods, durationNanos, action) {
         private val releaseGate = KeybindReleaseGate()

@@ -82,7 +82,10 @@ internal object MacroEditorTree {
             id = id,
             enabledState = enabledState,
             enabled = functional(
-                "enabled", null, null, Boolean::class.javaObjectType,
+                "enabled",
+                null,
+                null,
+                Boolean::class.javaObjectType,
                 getter = { current(id)?.enabled == true },
                 setter = { enabled ->
                     enabledState.value = enabled
@@ -91,7 +94,9 @@ internal object MacroEditorTree {
                 visualizer = SwitchVisualizer::class.java
             ),
             text = functional(
-                "text", null, null,
+                "text",
+                null,
+                null,
                 String::class.java,
                 getter = { current(id)?.text ?: "" },
                 setter = { value ->
@@ -101,7 +106,10 @@ internal object MacroEditorTree {
                 visualizer = TextVisualizer::class.java
             ).metadata("placeholder", "autotext.macro.text.placeholder"),
             delivery = functional(
-                "delivery", null, null, MacroDelivery::class.java,
+                "delivery",
+                null,
+                null,
+                MacroDelivery::class.java,
                 getter = { current(id)?.delivery ?: MacroDelivery.SEND },
                 setter = { delivery ->
                     if (AutoTextConfig.editMacro(id) { it.delivery = delivery }) syncRegistry()
@@ -109,7 +117,9 @@ internal object MacroEditorTree {
                 visualizer = DropdownVisualizer::class.java
             ).metadata("options", arrayOf("autotext.macro.delivery.send", "autotext.macro.delivery.prefill")),
             keybind = functional(
-                "keybind_${nodeId(id)}", liveKeybindTitle, "autotext.macro.keybind.description",
+                "keybind_${nodeId(id)}",
+                liveKeybindTitle,
+                "autotext.macro.keybind.description",
                 OneConfigKeybind::class.java,
                 getter = { editorBind },
                 setter = { bind ->

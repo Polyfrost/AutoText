@@ -29,9 +29,11 @@ object AutoTextClient {
         }
         eventHandler { _: ServerJoinEvent -> AutoTextRuntime.clearSession() }
 
-        CommandManager.register(CommandManager.literal("autotext").executes {
-            MacroEditorTree.open()
-            1
-        })
+        CommandManager.register(
+            CommandManager.literal("autotext").executes {
+                MacroEditorTree.open()
+                1
+            }
+        )
     }
 }
