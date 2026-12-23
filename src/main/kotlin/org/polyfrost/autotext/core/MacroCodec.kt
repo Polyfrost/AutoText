@@ -1,9 +1,10 @@
 package org.polyfrost.autotext.core
 
+import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
+import com.google.gson.JsonPrimitive
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import java.io.StringReader
@@ -67,7 +68,7 @@ object MacroCodec {
         if (!hasSafeSchema(payload)) return MacroDecodeResult(emptyList(), false)
 
         return runCatching {
-            val root = JsonParser.parseString(payload).asJsonObject
+            val root = Gson().fromJson(payload, JsonObject::class.java)
             if (root.int("version") != CURRENT_VERSION) return MacroDecodeResult(emptyList(), false)
             val list = root.getAsJsonArray("macros") ?: return MacroDecodeResult(emptyList(), false)
             if (list.size() > MAX_MACROS) return MacroDecodeResult(emptyList(), false)
@@ -106,7 +107,7 @@ object MacroCodec {
     }.getOrNull()
 
     private fun IntArray.toJsonArray(): JsonArray = JsonArray().also { out ->
-        forEach { out.add(it) }
+        forEach { out.add(JsonPrimitive(it)) }
     }
 
     private fun hasSafeSchema(payload: String): Boolean = runCatching {
