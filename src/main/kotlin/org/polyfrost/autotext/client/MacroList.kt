@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
@@ -172,8 +173,7 @@ internal object MacroList : SettingRowDecorator() {
             button()
         } else {
             TooltipBox(
-                tooltip = { Text(Component.translatable("autotext.macros.limit"), Modifier, theme.textColor, macroText(12.sp)) },
-                maxWidth = 200.dp,
+                tooltip = { Text(Component.translatable("autotext.macros.limit"), Modifier.widthIn(max = 200.dp), theme.textColor, macroText(12.sp)) },
                 content = button,
             )
         }
@@ -352,8 +352,7 @@ internal object MacroList : SettingRowDecorator() {
         onClick: () -> Unit,
     ) {
         TooltipBox(
-            tooltip = { Text(Component.translatable(label), Modifier, PolyTheme.current.textColor, macroText(12.sp)) },
-            maxWidth = 160.dp,
+            tooltip = { Text(Component.translatable(label), Modifier.widthIn(max = 160.dp), PolyTheme.current.textColor, macroText(12.sp)) },
         ) {
             val source = remember { MutableInteractionSource() }
             val hovered by source.collectIsHoveredAsState()
