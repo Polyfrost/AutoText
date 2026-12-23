@@ -4,6 +4,7 @@ mod.version = "0.1.3"
 
 publish.modrinth = ""
 publish.curseforge = ""
+publish.github = "Polyfrost/AutoText"
 
 ["1.8.9"]
 deps.osl = "0.21.1"
