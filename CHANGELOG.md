@@ -1,9 +1,3 @@
-## 0.1.3
-- Prefilled macros now keep a trailing space, so `/r ` opens chat ready to type
-- Fixed macros bound with Ctrl, Alt or Shift not firing on 1.8.9 and 26.3+
-- Added support for Minecraft 26.4.1
-
-
 # Changelog
 
 All notable changes to this project are documented in this file.
@@ -12,10 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-
-### Added
-
-- Added support for Minecraft 26.4.1
 
 ### Changed
 
@@ -26,6 +16,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed macros getting lost on 1.8.9 when no other mod brings a newer Gson
+
+## [0.1.3] - 2026-12-24
+
+### Added
+
+- Added support for Minecraft 26.4.1
+
+### Fixed
+
+- Prefilled macros now keep a trailing space, so `/r ` opens chat ready to type
+- Fixed macros bound with Ctrl, Alt or Shift not firing on 1.8.9 and 26.3+
 
 ## [0.1.2] - 2026-12-09
 
