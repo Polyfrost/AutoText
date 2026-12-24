@@ -24,7 +24,7 @@ object MinecraftMacroTarget : MacroDispatchTarget {
     }
 
     override fun prefillChat(text: String) {
-        //? if >= 1.21.10 {
+        //? if >= 1.21.11 {
         Platform.screen().display(ChatScreen(text, false), 0)
         //?} else
         /*Platform.screen().display(ChatScreen(text), 0)*/
