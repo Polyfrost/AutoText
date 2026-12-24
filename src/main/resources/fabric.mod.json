@@ -7,6 +7,10 @@
   "authors": [
     "Polyfrost", "anolithme"
   ],
+  "contact": {
+    "sources": "https://github.com/Polyfrost/AutoText",
+    "issues": "https://github.com/Polyfrost/AutoText/issues"
+  },
   "license": "AGPL-3.0-or-later",
   "icon": "icon.png",
   "environment": "client",
@@ -23,5 +27,12 @@
     "minecraft": "${minecraft_version_range}",
     "oneconfigv1": ">=${oneconfig_version}",
     "fabric-language-kotlin": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.discord": "https://discord.gg/polyfrost"
+      }
+    }
   }
 }
