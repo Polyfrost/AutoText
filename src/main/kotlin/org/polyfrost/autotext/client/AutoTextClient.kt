@@ -15,6 +15,7 @@ object AutoTextClient {
         if (initialized) return
         initialized = true
         AutoTextConfig.preload()
+        // SettingRowDecorators is only offered as experimental API
         @OptIn(ExperimentalOneConfigUiApi::class)
         SettingRowDecorators.register(MacroList)
         MacroEditorTree.syncRegistry()
@@ -28,9 +29,11 @@ object AutoTextClient {
         }
         eventHandler { _: ServerJoinEvent -> AutoTextRuntime.clearSession() }
 
-        CommandManager.register(CommandManager.literal("autotext").executes {
-            MacroEditorTree.open()
-            1
-        })
+        CommandManager.register(
+            CommandManager.literal("autotext").executes {
+                MacroEditorTree.open()
+                1
+            }
+        )
     }
 }

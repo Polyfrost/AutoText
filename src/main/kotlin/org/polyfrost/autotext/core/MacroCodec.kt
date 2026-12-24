@@ -1,9 +1,10 @@
 package org.polyfrost.autotext.core
 
+import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
+import com.google.gson.JsonPrimitive
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import java.io.StringReader
@@ -25,29 +26,37 @@ object MacroCodec {
         require(macros.size <= MAX_MACROS) { "Too many macros" }
         val root = JsonObject()
         root.addProperty("version", CURRENT_VERSION)
-        root.add("macros", JsonArray().apply {
-            macros.forEach { macro ->
-                require(macro.id.length <= MAX_ID_LENGTH) { "Macro ID is too long" }
-                require(macro.text.length <= MAX_TEXT_LENGTH) { "Macro text is too long" }
-                require(macro.binding.keys.size <= MAX_BINDING_INPUTS) { "Too many keys in a binding" }
-                require(macro.binding.mouseButtons.size <= MAX_BINDING_INPUTS) { "Too many mouse buttons in a binding" }
-                require(macro.binding.keys.all { it in 1..MAX_KEY_CODE }) { "Invalid key code" }
-                require(macro.binding.mouseButtons.all { it in 0..MAX_MOUSE_BUTTON }) { "Invalid mouse button" }
-                require(macro.binding.modifiers in 0..15) { "Invalid modifier mask" }
+        root.add(
+            "macros",
+            JsonArray().apply {
+                macros.forEach { macro ->
+                    require(macro.id.length <= MAX_ID_LENGTH) { "Macro ID is too long" }
+                    require(macro.text.length <= MAX_TEXT_LENGTH) { "Macro text is too long" }
+                    require(macro.binding.keys.size <= MAX_BINDING_INPUTS) { "Too many keys in a binding" }
+                    require(macro.binding.mouseButtons.size <= MAX_BINDING_INPUTS) { "Too many mouse buttons in a binding" }
+                    require(macro.binding.keys.all { it in 1..MAX_KEY_CODE }) { "Invalid key code" }
+                    require(macro.binding.mouseButtons.all { it in 0..MAX_MOUSE_BUTTON }) { "Invalid mouse button" }
+                    require(macro.binding.modifiers in 0..15) { "Invalid modifier mask" }
 
-                add(JsonObject().apply {
-                    addProperty("id", macro.id)
-                    addProperty("text", macro.text)
-                    addProperty("enabled", macro.enabled)
-                    addProperty("delivery", macro.delivery.name)
-                    add("binding", JsonObject().apply {
-                        add("keys", macro.binding.keys.toJsonArray())
-                        add("mouseButtons", macro.binding.mouseButtons.toJsonArray())
-                        addProperty("modifiers", macro.binding.modifiers.toInt())
-                    })
-                })
+                    add(
+                        JsonObject().apply {
+                            addProperty("id", macro.id)
+                            addProperty("text", macro.text)
+                            addProperty("enabled", macro.enabled)
+                            addProperty("delivery", macro.delivery.name)
+                            add(
+                                "binding",
+                                JsonObject().apply {
+                                    add("keys", macro.binding.keys.toJsonArray())
+                                    add("mouseButtons", macro.binding.mouseButtons.toJsonArray())
+                                    addProperty("modifiers", macro.binding.modifiers.toInt())
+                                }
+                            )
+                        }
+                    )
+                }
             }
-        })
+        )
         return root.toString().also {
             require(it.length <= MAX_PAYLOAD_LENGTH) { "Encoded macro payload is too large" }
         }
@@ -59,7 +68,7 @@ object MacroCodec {
         if (!hasSafeSchema(payload)) return MacroDecodeResult(emptyList(), false)
 
         return runCatching {
-            val root = JsonParser.parseString(payload).asJsonObject
+            val root = Gson().fromJson(payload, JsonObject::class.java)
             if (root.int("version") != CURRENT_VERSION) return MacroDecodeResult(emptyList(), false)
             val list = root.getAsJsonArray("macros") ?: return MacroDecodeResult(emptyList(), false)
             if (list.size() > MAX_MACROS) return MacroDecodeResult(emptyList(), false)
@@ -98,7 +107,7 @@ object MacroCodec {
     }.getOrNull()
 
     private fun IntArray.toJsonArray(): JsonArray = JsonArray().also { out ->
-        forEach { out.add(it) }
+        forEach { out.add(JsonPrimitive(it)) }
     }
 
     private fun hasSafeSchema(payload: String): Boolean = runCatching {
@@ -111,7 +120,9 @@ object MacroCodec {
                         if (!fields.add(name) || reader.peek() != JsonToken.NUMBER) return@use false
                         if (reader.nextString().toIntOrNull() != CURRENT_VERSION) return@use false
                     }
+
                     "macros" -> if (!fields.add(name) || !readMacros(reader)) return@use false
+
                     else -> return@use false
                 }
             }
@@ -138,14 +149,20 @@ object MacroCodec {
         while (reader.hasNext()) {
             when (val name = reader.nextName()) {
                 "id" -> if (!fields.add(name) || !readBoundedString(reader, MAX_ID_LENGTH)) return false
+
                 "name" -> if (!fields.add(name) || !readBoundedString(reader, LEGACY_MAX_NAME_LENGTH)) return false
+
                 "text" -> if (!fields.add(name) || !readBoundedString(reader, MAX_TEXT_LENGTH)) return false
+
                 "enabled" -> {
                     if (!fields.add(name) || reader.peek() != JsonToken.BOOLEAN) return false
-                    reader.nextBoolean()
+                    reader.skipValue()
                 }
+
                 "delivery" -> if (!fields.add(name) || !readBoundedString(reader, MAX_DELIVERY_LENGTH)) return false
+
                 "binding" -> if (!fields.add(name) || !readBinding(reader)) return false
+
                 else -> return false
             }
         }
@@ -160,12 +177,15 @@ object MacroCodec {
         while (reader.hasNext()) {
             when (val name = reader.nextName()) {
                 "keys" -> if (!fields.add(name) || !readInputArray(reader, 1..MAX_KEY_CODE)) return false
+
                 "mouseButtons" -> if (!fields.add(name) || !readInputArray(reader, 0..MAX_MOUSE_BUTTON)) return false
+
                 "modifiers" -> {
                     if (!fields.add(name) || reader.peek() != JsonToken.NUMBER) return false
                     val modifiers = reader.nextString().toIntOrNull() ?: return false
                     if (modifiers !in 0..15) return false
                 }
+
                 else -> return false
             }
         }

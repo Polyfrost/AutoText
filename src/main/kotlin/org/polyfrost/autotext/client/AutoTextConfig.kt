@@ -12,9 +12,12 @@ import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.Visualizer.SwitchVisualizer
 
-// FIXME: OneConfig mod card is solid blue when using the translation key (1.8.9 only)
+// a literal title, since the translation key turns the OneConfig mod card solid blue on 1.8.9
 object AutoTextConfig : Config(
-    "autotext.json", "assets/autotext/autotext_dark.svg", "Auto Text", Category.QOL,
+    "autotext.json",
+    "assets/autotext/autotext_dark.svg",
+    "Auto Text",
+    Category.QOL,
 ) {
     private val logger = LogManager.getLogger("AutoText/Config")
 
@@ -25,9 +28,11 @@ object AutoTextConfig : Config(
     var macrosJson = "{\"version\":1,\"macros\":[]}"
 
     private val payloadLock = Any()
+
     @Volatile private var payloadState = PayloadState()
     private var profileRebinding = false
     private var payloadCallbackProperty: Property<*>? = null
+
     @Volatile private var activePropertyOwner: Any? = null
 
     const val MAX_MACROS = 100
@@ -63,14 +68,26 @@ object AutoTextConfig : Config(
             activePropertyOwner = owner
         }
         return Tree(id, null, null, null).apply {
-            put(ownedProperty(
-                owner, "enabled", "autotext.enabled", "autotext.enabled.description",
-                Boolean::class.javaObjectType, { enabled }, { enabled = it },
-            ).metadata("visualizer", SwitchVisualizer::class.java))
-            put(ownedProperty(
-                owner, "macrosJson", type = String::class.java,
-                getter = { macrosJson }, setter = { macrosJson = it },
-            ).metadata("hidden", true))
+            put(
+                ownedProperty(
+                    owner,
+                    "enabled",
+                    "autotext.enabled",
+                    "autotext.enabled.description",
+                    Boolean::class.javaObjectType,
+                    { enabled },
+                    { enabled = it },
+                ).metadata("visualizer", SwitchVisualizer::class.java)
+            )
+            put(
+                ownedProperty(
+                    owner,
+                    "macrosJson",
+                    type = String::class.java,
+                    getter = { macrosJson },
+                    setter = { macrosJson = it },
+                ).metadata("hidden", true)
+            )
         }
     }
 
@@ -127,7 +144,9 @@ object AutoTextConfig : Config(
         val publication = withConfigStateLocks {
             syncExternallyChangedPayloadLocked()
             val canCommit = acceptsEditGeneration(
-                payloadState.generation, draft.generation, profileRebinding,
+                payloadState.generation,
+                draft.generation,
+                profileRebinding,
             )
             if (!canCommit) return@withConfigStateLocks null
             val values = payloadState.macros.toMutableList()
@@ -204,7 +223,9 @@ object AutoTextConfig : Config(
     }
 
     private fun publishLocked(
-        values: List<MacroDefinition>, saveImmediately: Boolean, rebuildEditor: Boolean,
+        values: List<MacroDefinition>,
+        saveImmediately: Boolean,
+        rebuildEditor: Boolean,
     ): Publication {
         val previous = payloadState
         val owned = values.map { it.deepCopy() }
@@ -213,7 +234,9 @@ object AutoTextConfig : Config(
         val structureChanged = !sameMacroOrder(previous.macros, owned)
         macrosJson = encoded
         payloadState = PayloadState(
-            owned, owned.associateBy { it.id }, encoded,
+            owned,
+            owned.associateBy { it.id },
+            encoded,
             previous.generation + 1,
             previous.editorRevision + if (rebuildEditor || structureChanged) 1 else 0,
             previous.runtimeRevision + if (runtimeChanged) 1 else 0,
@@ -222,12 +245,16 @@ object AutoTextConfig : Config(
         return Publication(token, runtimeChanged)
     }
 
+    // identity is a cheap per-tick check: OneConfig assigns a new string whenever it changes the payload
+    @Suppress("AvoidReferentialEquality")
     private fun syncExternallyChangedPayload() {
         if (macrosJson !== payloadState.loadedPayload) {
             synchronized(payloadLock) { syncExternallyChangedPayloadLocked() }
         }
     }
 
+    // identity first, so an equal payload from a new string only costs one full comparison
+    @Suppress("AvoidReferentialEquality")
     private fun syncExternallyChangedPayloadLocked(): Boolean {
         if (profileRebinding) return false
         val raw = macrosJson
@@ -249,8 +276,11 @@ object AutoTextConfig : Config(
             if (canonicalize || !decoded.valid) MacroCodec.encode(normalized).also { macrosJson = it } else raw
         val runtimeChanged = forceRuntimeRevision || !runtimeShapeEquals(previous.macros, normalized)
         payloadState = PayloadState(
-            normalized, normalized.associateBy { it.id }, storedPayload,
-            previous.generation + 1, previous.editorRevision + 1,
+            normalized,
+            normalized.associateBy { it.id },
+            storedPayload,
+            previous.generation + 1,
+            previous.editorRevision + 1,
             previous.runtimeRevision + if (runtimeChanged) 1 else 0,
         )
         return runtimeChanged
@@ -289,8 +319,13 @@ object AutoTextConfig : Config(
         synchronized(ConfigManager::class.java) { synchronized(payloadLock) { action() } }
 
     private fun <T> ownedProperty(
-        owner: Any, id: String, title: Any? = null, description: Any? = null,
-        type: Class<T>, getter: () -> T, setter: (T) -> Unit,
+        owner: Any,
+        id: String,
+        title: Any? = null,
+        description: Any? = null,
+        type: Class<T>,
+        getter: () -> T,
+        setter: (T) -> Unit,
     ): Property<T> {
         var ownedValue = synchronized(payloadLock) { getter() }
         return Properties.functional(
@@ -307,7 +342,10 @@ object AutoTextConfig : Config(
                     }
                 }
             },
-            id, title, description, type,
+            id,
+            title,
+            description,
+            type,
         )
     }
 
@@ -386,7 +424,9 @@ private fun sameMacroValue(first: MacroDefinition, second: MacroDefinition): Boo
         first.binding.mouseButtons.contentEquals(second.binding.mouseButtons)
 
 internal fun acceptsEditGeneration(
-    currentGeneration: Long, expectedGeneration: Long, profileRebinding: Boolean,
+    currentGeneration: Long,
+    expectedGeneration: Long,
+    profileRebinding: Boolean,
 ): Boolean = !profileRebinding && currentGeneration == expectedGeneration
 
 internal fun truncateUtf16Safely(value: String, maxLength: Int): String {

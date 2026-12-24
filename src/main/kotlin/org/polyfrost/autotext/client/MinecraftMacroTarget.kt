@@ -1,9 +1,6 @@
 package org.polyfrost.autotext.client
 
 import net.minecraft.client.Minecraft
-//? if = 1.8.9 {
-/*import net.minecraft.client.gui.screen.game.ChatScreen
-*///?} else
 import net.minecraft.client.gui.screens.ChatScreen
 import org.polyfrost.autotext.core.MacroDispatchTarget
 import org.polyfrost.oneconfig.api.platform.v1.Platform
