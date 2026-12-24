@@ -26,6 +26,9 @@ sealed interface PayloadValidation {
 }
 
 object MacroPayloadParser {
+    //? if = 1.8.9 {
+    /*const val MAX_CHAT_LENGTH = 100
+    *///?} else
     const val MAX_CHAT_LENGTH = 256
 
     fun parse(raw: String): PayloadValidation {

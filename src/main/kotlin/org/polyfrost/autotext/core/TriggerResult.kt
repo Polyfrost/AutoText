@@ -5,6 +5,7 @@ enum class TriggerResult {
     PREFILLED,
     DISABLED,
     INVALID,
+    TOO_LONG,
     NOT_IN_GAME,
     SCREEN_OPEN,
     CONFLICTING_BIND,

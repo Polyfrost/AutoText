@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft
 import org.polyfrost.autotext.core.*
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
 import org.polyfrost.oneconfig.api.event.v1.events.MouseInputEvent
+import org.polyfrost.oneconfig.api.notifications.v1.Notifications
 import org.polyfrost.oneconfig.api.platform.v1.Platform
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindManager
 import org.polyfrost.oneconfig.api.ui.v1.keybind.OneConfigKeybind
@@ -135,7 +136,14 @@ object AutoTextRuntime {
             Platform.screen().current<Any>() != null,
             ServerPolicy.blocksImmediateSend(brand),
         )
-        executor.trigger(macro, context, AutoTextConfig.enabled, id in conflictingIds)
+        val result = executor.trigger(macro, context, AutoTextConfig.enabled, id in conflictingIds)
+        if (result == TriggerResult.TOO_LONG) {
+            val i18n = Platform.i18n()
+            Notifications.error(
+                i18n.translateString("autotext.macro.too_long"),
+                i18n.translateString("autotext.macro.too_long.description", MacroPayloadParser.MAX_CHAT_LENGTH),
+            )
+        }
     }
 
     private fun findConflicts(macros: List<MacroDefinition>): Set<String> {
