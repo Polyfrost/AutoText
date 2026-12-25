@@ -22,7 +22,10 @@ class MacroExecutor(
         if (actionCompletedThisTick) return TriggerResult.TICK_LIMIT
 
         val parsed = MacroPayloadParser.parse(macro.text)
-        if (parsed !is PayloadValidation.Valid) return TriggerResult.INVALID
+        if (parsed !is PayloadValidation.Valid) {
+            val tooLong = parsed == PayloadValidation.Invalid(PayloadValidation.Reason.TOO_LONG)
+            return if (tooLong) TriggerResult.TOO_LONG else TriggerResult.INVALID
+        }
 
         val now = clock.nowMillis()
         if (now < cooldownUntil) return TriggerResult.COOLDOWN
