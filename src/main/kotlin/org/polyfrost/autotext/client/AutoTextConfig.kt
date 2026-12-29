@@ -68,6 +68,8 @@ object AutoTextConfig : Config(
             activePropertyOwner = owner
         }
         return Tree(id, null, null, null).apply {
+            // MacroEditorTree is shown instead; OneConfig would swap this one back in whenever its menu opens
+            addMetadata("hidden", true)
             put(
                 ownedProperty(
                     owner,

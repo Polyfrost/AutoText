@@ -60,6 +60,7 @@ internal object MacroEditorTree {
         val configTree = AutoTextConfig.tree ?: return null
         val root = Tree(AutoTextConfig.id, AutoTextConfig.title, null, null).apply {
             configTree.metadata?.let(::addMetadata)
+            addMetadata("hidden", false)
         }
         AutoTextConfig.editorSettings(configTree).forEach { root.put(it) }
 
