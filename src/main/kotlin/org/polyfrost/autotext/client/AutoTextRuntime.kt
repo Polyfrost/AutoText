@@ -93,6 +93,7 @@ object AutoTextRuntime {
         val applyChange = {
             executor.clearSession()
             refreshBindingsNow()
+            MacroEditorTree.syncRegistry()
         }
         if (isClientThread()) applyChange() else runOnClientThread(applyChange)
     }
