@@ -11,9 +11,6 @@ import org.polyfrost.autotext.core.ServerPolicy
 import org.polyfrost.autotext.core.bindingInputsDown
 import org.polyfrost.autotext.core.bindingMatchesExactly
 import org.polyfrost.autotext.core.hasUnexpectedModifiers
-import org.polyfrost.autotext.core.reconcilePhysicalModifiers
-import org.polyfrost.oneconfig.api.event.v1.eventHandler
-import org.polyfrost.oneconfig.api.event.v1.events.MouseInputEvent
 import org.polyfrost.oneconfig.api.platform.v1.Platform
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindManager
 import org.polyfrost.oneconfig.api.ui.v1.keybind.OneConfigKeybind
@@ -25,9 +22,6 @@ object AutoTextRuntime {
     private val refreshQueued = AtomicBoolean(false)
     private var observedRevision = Long.MIN_VALUE
     private var registrationEpoch = 0L
-    private var reconciledDownKeysCache: Set<Int>? = null
-    private val pendingMousePresses = HashSet<Int>()
-    private var tickMousePresses: Set<Int> = emptySet()
 
     private val modifierKeyCodes: Set<Int> by lazy {
         val keys = Platform.compatibility().keys()
@@ -41,15 +35,6 @@ object AutoTextRuntime {
             keys.keyLeftSuper,
             keys.keyRightSuper,
         ).filterTo(LinkedHashSet()) { it >= 0 }
-    }
-
-    fun initialize() {
-        eventHandler { (button, state): MouseInputEvent ->
-            if (state == MouseInputEvent.PRESSED && Platform.screen().current<Any>() == null) {
-                pendingMousePresses += button
-            }
-        }
-        refreshBindings()
     }
 
     fun refreshBindings() {
@@ -82,12 +67,7 @@ object AutoTextRuntime {
 
     fun clearSession() = executor.clearSession()
 
-    fun beginTick() {
-        reconciledDownKeysCache = null
-        tickMousePresses = if (pendingMousePresses.isEmpty()) emptySet() else pendingMousePresses.toSet()
-        pendingMousePresses.clear()
-        executor.beginTick()
-    }
+    fun beginTick() = executor.beginTick()
 
     fun onProfileChanged() {
         val applyChange = {
@@ -169,17 +149,9 @@ object AutoTextRuntime {
     }
 
     private fun reconciledDownKeys(trackedDownKeys: Set<Int>, trackedDownMouse: Set<Int>): Set<Int> {
-        reconciledDownKeysCache?.let { return it }
-        if (trackedDownKeys.isEmpty() && trackedDownMouse.isEmpty()) {
-            return emptySet<Int>().also { reconciledDownKeysCache = it }
-        }
-        val physicalModifiersDown = modifierKeyCodes.filterTo(LinkedHashSet(), ::isKeyDown)
-        return reconcilePhysicalModifiers(
-            trackedDownKeys,
-            trackedDownMouse,
-            modifierKeyCodes,
-            physicalModifiersDown,
-        ).also { reconciledDownKeysCache = it }
+        if (trackedDownKeys.isEmpty() && trackedDownMouse.isEmpty()) return emptySet()
+        // OneConfig forgets held keys when a screen closes, so a modifier held since then has to be added back
+        return trackedDownKeys + modifierKeyCodes.filter(::isKeyDown)
     }
 
     private class ExactModifierBind(
@@ -192,12 +164,10 @@ object AutoTextRuntime {
         private val releaseGate = KeybindReleaseGate()
 
         override fun test(downKeys: Set<Int>, downMouse: Set<Int>, currentMods: Byte): Boolean {
-            // OneConfig only checks binds once per tick, so a click released before the tick ends is never seen as down
-            val allDownMouse = if (tickMousePresses.isEmpty()) downMouse else downMouse + tickMousePresses
-            val actualDownKeys = reconciledDownKeys(downKeys, allDownMouse)
-            val inputsDown = bindingInputsDown(keyCodes, mouseBtns, actualDownKeys, allDownMouse)
+            val actualDownKeys = reconciledDownKeys(downKeys, downMouse)
+            val inputsDown = bindingInputsDown(keyCodes, mouseBtns, actualDownKeys, downMouse)
             val screenOpen = Platform.screen().current<Any>() != null
-            val matches = bindingMatchesExactly(mods, keyCodes, mouseBtns, actualDownKeys, allDownMouse) && !screenOpen
+            val matches = bindingMatchesExactly(mods, keyCodes, mouseBtns, actualDownKeys, downMouse) && !screenOpen
             val blockCurrentPress = screenOpen || hasUnexpectedModifiers(mods, keyCodes, actualDownKeys)
             return releaseGate.allow(inputsDown, matches, blockCurrentPress)
         }

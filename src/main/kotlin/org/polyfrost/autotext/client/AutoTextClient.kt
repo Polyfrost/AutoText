@@ -20,7 +20,7 @@ object AutoTextClient {
         SettingRowDecorators.register(MacroList)
         MacroEditorTree.syncRegistry()
         ConfigManager.addProfileChangeListener { AutoTextRuntime.onProfileChanged() }
-        AutoTextRuntime.initialize()
+        AutoTextRuntime.refreshBindings()
 
         eventHandler { _: TickEvent.Start -> AutoTextRuntime.beginTick() }
         eventHandler { _: TickEvent.End ->
