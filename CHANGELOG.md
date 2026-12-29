@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed macros getting lost on 1.8.9 when no other mod brings a newer Gson
+- Opening the OneConfig menu no longer rebuilds its pages and search index because of Auto Text
 
 ## [0.1.3] - 2026-12-24
 
