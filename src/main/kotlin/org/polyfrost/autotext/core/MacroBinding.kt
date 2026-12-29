@@ -68,17 +68,4 @@ internal fun bindingInputsDown(
     return true
 }
 
-internal fun reconcilePhysicalModifiers(
-    trackedDownKeys: Set<Int>,
-    trackedDownMouse: Set<Int>,
-    modifierKeyCodes: Set<Int>,
-    physicalModifiersDown: Set<Int>,
-): Set<Int> {
-    if (trackedDownKeys.isEmpty() && trackedDownMouse.isEmpty()) return emptySet()
-    return LinkedHashSet<Int>(trackedDownKeys.size + physicalModifiersDown.size).apply {
-        trackedDownKeys.filterTo(this) { it !in modifierKeyCodes }
-        addAll(physicalModifiersDown)
-    }
-}
-
 private fun modifierBit(key: Int): Int = KeyModifiers.of(key).toInt()

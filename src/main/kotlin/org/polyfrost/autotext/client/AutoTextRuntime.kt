@@ -11,7 +11,6 @@ import org.polyfrost.autotext.core.ServerPolicy
 import org.polyfrost.autotext.core.bindingInputsDown
 import org.polyfrost.autotext.core.bindingMatchesExactly
 import org.polyfrost.autotext.core.hasUnexpectedModifiers
-import org.polyfrost.autotext.core.reconcilePhysicalModifiers
 import org.polyfrost.oneconfig.api.platform.v1.Platform
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindManager
 import org.polyfrost.oneconfig.api.ui.v1.keybind.OneConfigKeybind
@@ -150,13 +149,8 @@ object AutoTextRuntime {
 
     private fun reconciledDownKeys(trackedDownKeys: Set<Int>, trackedDownMouse: Set<Int>): Set<Int> {
         if (trackedDownKeys.isEmpty() && trackedDownMouse.isEmpty()) return emptySet()
-        val physicalModifiersDown = modifierKeyCodes.filterTo(LinkedHashSet(), ::isKeyDown)
-        return reconcilePhysicalModifiers(
-            trackedDownKeys,
-            trackedDownMouse,
-            modifierKeyCodes,
-            physicalModifiersDown,
-        )
+        // OneConfig forgets held keys when a screen closes, so a modifier held since then has to be added back
+        return trackedDownKeys + modifierKeyCodes.filter(::isKeyDown)
     }
 
     private class ExactModifierBind(
